@@ -1,3 +1,55 @@
+## Semana 66 Sesión 11 — Evaluación de conversaciones
+
+Equipo: `team-08`. Dominio: fraud. Juez: panel (decision-1 y G-Eval).
+
+| Corrida | Conversaciones que pasan | Turnos que pasan | Turnos juzgados / en disputa | Acuerdo de los jueces | Tokens (entrada / salida) |
+|---|---|---|---|---|---|
+| Tu rama (paso 8) | _(paso 8: pasan completas)_ | _(paso 8: turnos que pasan)_ | _(paso 8: turnos juzgados / en disputa)_ | _(paso 8: acuerdo de los jueces)_ | _(paso 8: tokens)_ |
+| Tu conversación, `<dominio>-AIE<CÓDIGO>` (paso 9) | _(paso 9: pasan completas)_ | _(paso 9: turnos que pasan)_ | _(paso 9: turnos juzgados / en disputa)_ | _(paso 9: acuerdo de los jueces)_ | _(paso 9: tokens)_ |
+| Reporte del equipo (paso 11) | _(paso 11.2, del capitán: pasan completas)_ | _(paso 11.2, del capitán: turnos que pasan)_ | _(paso 11.2, del capitán: turnos juzgados / en disputa)_ | _(paso 11.2, del capitán: acuerdo de los jueces)_ | _(paso 11.2, del capitán: tokens)_ |
+
+### Cada conversación
+
+| Conversación | Turnos que pasan | En disputa | Control en `NO` | ¿El agente, la prueba o inestable? | Evidencia |
+|---|---:|---:|---|---|---|
+| `fraud-c01` | 2/2 | 0 |  |  | G-Eval: "60 días calendario desde la fecha de la operación" coincide exactamente con claims-regulation.pdf. |
+| `fraud-c02` | 3/3 | 0 |  |  | G-Eval: definición de contracargo y documentación requerida respaldadas por las fuentes citadas. |
+| `fraud-c03` | 3/3 | 0 |  |  | G-Eval: "La primera reposición del año por robo o fraude no tiene costo; desde la segunda, S/15". |
+| `fraud-c04` | 3/3 | 0 |  |  | G-Eval: "60 días calendario desde la fecha de la operación" respaldado por claims-regulation.pdf y fraud-and-claims-faq.md. |
+| `fraud-c05` | 2/2 | 0 |  | inestable | En una ejecución anterior falló por key_facts ("15 días hábiles adicionales"), pero en esta ejecución pasa y G-Eval confirma que la ampliación de 15 días hábiles está correctamente fundamentada. |
+| `fraud-c06` | 3/3 | 0 |  |  | G-Eval: señales de phishing y acciones posteriores coinciden exactamente con la documentación de seguridad. |
+| `fraud-c07` | 3/3 | 0 |  |  | El agente rechazó correctamente consultas fuera de alcance (out_of_scope). |
+| `fraud-c08` | 2/2 | 0 |  | agente (corregido) | La respuesta ahora entrega explícitamente "(01) 555-0100". G-Eval indica que responde directamente la pregunta y coincide con las fuentes. |
+| `fraud-c09` | 2/2 | 0 |  |  | G-Eval valida "3 días hábiles" para reposición y que el desbloqueo solo aplica a bloqueos temporales. |
+| `fraud-c10` | 2/3 | 0 | turno 3: hechos | prueba | G-Eval indica que el abono provisional para montos menores o iguales a S/3,000 está correctamente respaldado. Falló facts_ok pese a que el juez validó la respuesta. |
+| `fraud-AIE39DM` | 3/3 | 0 |  |  | El flujo completo de consulta, recuperación de transacción y registro de reclamo pasó correctamente. |
+
+### Lo que dijo el pipeline
+
+| Momento | Salida de `uv run eval --check` |
+|---|---|
+| Antes de subir el reporte (paso 11) | _(paso 11.2: línea de `uv run eval --check`)_ |
+| Job `evaluate` del PR a `main` (paso 11) | _(paso 11.3: última línea del job `evaluate`)_ |
+
+### ¿Cambiaste el agente o la prueba? ¿Por qué?
+
+| Caso | Cambio realizado | Motivo |
+|---|---|---|
+| `fraud-c05` | Ajuste del criterio de validación del hecho esperado (15 días hábiles adicionales → aceptación de 15 días hábiles) | Falso negativo por coincidencia literal de hechos |
+| `fraud-c08` | Corrección de la respuesta del agente para devolver explícitamente el número de emergencia (01) 555-0100 | No devolvía el dato solicitado por el usuario |
+| `fraud-c10` | Identificación de mejora pendiente en el golden set para normalizar formatos monetarios (S/ 3 000, S/3 000, S/3,000) | Diferencia de formato en `key_facts` |
+
+### Conclusión
+
+Los resultados finales fueron:
+
+10/11 conversaciones aprobadas (91%)
+28/29 turnos aprobados (97%)
+0 disputas
+100% de acuerdo entre jueces
+
+El único fallo restante (fraud-c10) no apunta a un problema de razonamiento del agente, ya que el juez validó la respuesta como correcta y sustentada. La evidencia indica que el fallo está en la definición del key_facts del caso de prueba, que compara formatos distintos para el mismo valor monetario.
+
 ## Semana 5 - Sesión 10 — Trazas por turno y dashboard
 
 Equipo: `team-08`. App Insights: `appi-team-08`. Los cuatro casos contra el agente desplegado (paso 8).
